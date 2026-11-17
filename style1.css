@@ -1,0 +1,343 @@
+/* Reset & Base Styling */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+    background-color: #f4f7fa;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+}
+
+.calendar-container {
+    width: 100%;
+    max-width: 1100px;
+    background: #ffffff;
+    /* Putih bersih untuk latar utama */
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    border: 1px solid #f1f5f9;
+}
+
+/* Header: Bulan & Butang Navigasi */
+.calendar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 30px;
+    background: #1e293b;
+    /* Biru gelap slate (lebih korporat) */
+}
+
+.calendar-header h2 {
+    font-size: 1.6rem;
+    color: #f8fafc;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.controls button {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.controls button:hover {
+    background: #ffffff;
+    color: #1e293b;
+    transform: translateY(-2px);
+}
+
+/* Baris Nama Hari (Isnin - Ahad) */
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: #f8fafc;
+    /* Warna kelabu cair yang lembut */
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.calendar-days div {
+    padding: 18px 0;
+    text-align: center;
+    font-weight: 700;
+    color: #475569;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+/* Grid Kalendar Utama */
+.calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.day-slot {
+    min-height: 140px;
+    padding: 15px;
+    border-right: 1px solid #f1f5f9;
+    border-bottom: 1px solid #f1f5f9;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    background-color: #ffffff;
+}
+
+/* Buang border kanan pada hari Ahad */
+.day-slot:nth-child(7n) {
+    border-right: none;
+}
+
+.day-slot:hover {
+    background-color: #f8fafc;
+    box-shadow: inset 0 0 0 2px #6366f1;
+    /* Border dalam biru lembut bila hover */
+    z-index: 1;
+}
+
+.day-slot.empty {
+    background-color: #fdfdfd;
+    cursor: default;
+}
+
+/* Nombor Tarikh */
+.date-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #334155;
+    margin-bottom: 12px;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+
+/* Contoh gaya untuk event/tempahan yang akan muncul nanti */
+.event-item {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    background: #dbeafe;
+    color: #1e40af;
+    border-left: 4px solid #3b82f6;
+    border-radius: 4px;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Modal Styling */
+.modal {
+    display: none;
+    /* Sembunyi secara default */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background-color: #fff;
+    padding: 0;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-header {
+    padding: 20px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.close-btn {
+    font-size: 28px;
+    cursor: pointer;
+    color: #64748b;
+}
+
+/* Form Elements */
+#bookingForm {
+    padding: 20px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #475569;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+
+.form-row {
+    display: flex;
+    gap: 15px;
+}
+
+.btn-submit {
+    width: 100%;
+    padding: 12px;
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.btn-submit:hover {
+    background-color: #1d4ed8;
+}
+
+/* Gaya untuk Tooltip (Brief Info) */
+.day-slot {
+    position: relative;
+}
+
+.brief-tooltip {
+    display: none;
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1e293b;
+    color: #fff;
+    padding: 8px;
+    border-radius: 6px;
+    width: 180px;
+    font-size: 11px;
+    z-index: 10;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    pointer-events: none;
+}
+
+.day-slot:hover .brief-tooltip {
+    display: block;
+    /* Tunjuk bila mouse hover kotak tarikh */
+}
+
+/* Garisan pemisah dalam tooltip */
+.brief-item {
+    border-bottom: 1px solid #334155;
+    padding: 2px 0;
+}
+
+.brief-item:last-child {
+    border-bottom: none;
+}
+
+.booking-list-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.booking-list-item strong {
+    color: #1e40af;
+    display: block;
+    font-size: 0.9rem;
+}
+
+.booking-list-item span {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.no-booking-text {
+    text-align: center;
+    color: #94a3b8;
+    font-style: italic;
+    padding: 10px 0;
+}
+
+/* Pastikan letak kod ni dalam style1.css */
+.booking-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.btn-edit {
+    background-color: #f59e0b;
+    /* Warna Oren */
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.3s;
+}
+
+.btn-delete {
+    background-color: #ef4444;
+    /* Warna Merah */
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: background 0.3s;
+}
+
+.btn-edit:hover {
+    background-color: #d97706;
+}
+
+.btn-delete:hover {
+    background-color: #dc2626;
+}

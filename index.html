@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style1.css">
+    <title>Sistem Tempahan Bilik</title>
+    <style>
+        /* Tambahan CSS untuk Antara Muka yang Lebih Kemas */
+        .booking-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+
+        .booking-actions button {
+            flex: 1;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-edit {
+            background-color: #f59e0b;
+            color: #ffffff;
+        }
+
+        .btn-edit:hover {
+            background-color: #d97706;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            background-color: #ef4444;
+            color: #ffffff;
+        }
+
+        .btn-delete:hover {
+            background-color: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .booking-list-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .booking-list-item strong {
+            color: #1e293b;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .booking-list-item span {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="calendar-container">
+        <header class="calendar-header">
+            <h2 id="currentMonth">Mei 2026</h2>
+            <div class="controls">
+                <button id="prevBtn">‹</button>
+                <button id="nextBtn">›</button>
+            </div>
+        </header>
+
+        <div class="calendar-days">
+            <div>Isnin</div>
+            <div>Selasa</div>
+            <div>Rabu</div>
+            <div>Khamis</div>
+            <div>Jumaat</div>
+            <div>Sabtu</div>
+            <div>Ahad</div>
+        </div>
+
+        <div id="calendarGrid" class="calendar-grid"></div>
+    </div>
+
+    <!-- MODAL 1: BORANG TEMPAHAN / KEMASKINI -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><span id="formTitle">Tempahan Baru</span> - <span id="selectedDateText"></span></h3>
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label>Nama Pemohon</label>
+                    <input type="text" name="name" id="formName" required placeholder="Nama penuh anda">
+                </div>
+
+                <!-- Kolum H: No Telefon -->
+                <div class="form-group">
+                    <label>No. Telefon</label>
+                    <input type="text" name="phone" id="formPhone" required placeholder="Contoh: 0123456789">
+                </div>
+
+                <div class="form-group">
+                    <label>Program</label>
+                    <input type="text" name="Program" id="formProgram" required placeholder="Nama program/kursus">
+                </div>
+
+                <div class="form-group">
+                    <label>Pilih Bilik</label>
+                    <select name="room" id="formRoom" required>
+                        <option value="">-- Pilih Bilik --</option>
+                        <option value="DkA">Dewan Kuliah A</option>
+                        <option value="DkB">Dewan Kuliah B</option>
+                        <option value="Bt1">Bilik Tutorial 1</option>
+                        <option value="Bt2">Bilik Tutorial 2</option>
+                        <option value="Bt3">Bilik Tutorial 3</option>
+                        <option value="Bt4">Bilik Tutorial 4</option>
+                        <option value="Bt5">Bilik Tutorial 5</option>
+                        <option value="Bt6">Bilik Tutorial 6</option>
+                        <option value="Bt7">Bilik Tutorial 7</option>
+                        <option value="Bt8">Bilik Tutorial 8</option>
+                        <option value="Bt9">Bilik Tutorial 9</option>
+                        <option value="Bt10">Bilik Tutorial 10</option>
+                        <option value="M.Multimedia">Makmal Multimedia</option>
+                        <option value="ALS">AMDI Learning Space</option>
+                        <option value="B.Micro-Cred">Bilik Micro-Credential</option>
+                        <option value="MPG1">Makmal Pelbagai Guna 1</option>
+                        <option value="MPG2">Makmal Pelbagai Guna 2</option>
+                        <option value="M.Anatomi">Makmal/Muzium Anatomi</option>
+                        <option value="M.Kemahiran1">Makmal Kemahiran 1</option>
+                        <option value="M.Kemahiran2">Makmal Kemahiran 2</option>
+                        <option value="BMA">Bilik Mesyuarat Akademik</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group"><label>Mula</label><input type="time" name="start_time" id="formStart"
+                            required></div>
+                    <div class="form-group"><label>Tamat</label><input type="time" name="end_time" id="formEnd"
+                            required></div>
+                </div>
+
+                <div class="form-group">
+                    <label>Nota Tambahan</label>
+                    <textarea name="notes" id="formNotes" rows="2"
+                        placeholder="Sebab tempahan atau peralatan tambahan"></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit" id="submitBtn">Hantar Tempahan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: MENU PILIHAN (LIHAT LIST / TAMBAH BARU) -->
+    <div id="actionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Pilihan - <span id="actionDateText"></span></h3>
+                <span class="close-btn" onclick="closeActionModal()">&times;</span>
+            </div>
+            <div id="existingBookingsList" style="padding: 20px; max-height: 400px; overflow-y: auto;"></div>
+            <div style="padding: 20px; border-top: 1px solid #eee; display: flex; gap: 10px;">
+                <button class="btn-submit" onclick="goToBookingForm()" style="background-color: #10b981;">+ Tempahan
+                    Baru</button>
+                <button class="btn-submit" onclick="closeActionModal()"
+                    style="background-color: #64748b;">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentYear = 2026;
+        let currentMonth = 4; // Mei
+        let selectedFullDate = "";
+        let allBookings = [];
+        let isEditing = false;
+        let editId = null;
+        let tempDay, tempMonth, tempYear;
+
+        const monthNames = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos", "September", "Oktober", "November", "Disember"];
+
+        // Memuatkan kalendar dan data dari PHP
+        async function generateCalendar(year, month) {
+            const grid = document.getElementById('calendarGrid');
+            document.getElementById('currentMonth').innerText = `${monthNames[month]} ${year}`;
+            grid.innerHTML = '';
+
+            try {
+                const response = await fetch('get_bookings.php');
+                if (!response.ok) throw new Error('Fail PHP tidak dijumpai');
+                allBookings = await response.json();
+            } catch (e) { console.error("Ralat memuatkan data:", e); }
+
+            let firstDay = new Date(year, month, 1).getDay();
+            let daysInMonth = new Date(year, month + 1, 0).getDate();
+            let startOffset = (firstDay === 0) ? 6 : firstDay - 1;
+
+            for (let i = 0; i < startOffset; i++) grid.innerHTML += `<div class="day-slot empty"></div>`;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                let dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                let dayEvents = allBookings.filter(b => b.date === dateString);
+                let eventsHtml = dayEvents.map(e => `<div class="event-item"><b>${e.start}</b> ${e.room}</div>`).join('');
+
+                grid.innerHTML += `
+                <div class="day-slot" onclick="openActionMenu(${day}, ${month + 1}, ${year})">
+                    <span class="date-number">${day}</span>
+                    <div class="event-container">${eventsHtml}</div>
+                </div>`;
+            }
+        }
+
+        // Paparkan senarai tempahan apabila tarikh diklik
+        function openActionMenu(day, month, year) {
+            tempDay = day; tempMonth = month; tempYear = year;
+            selectedFullDate = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            document.getElementById('actionDateText').innerText = `${day} ${monthNames[month - 1]} ${year}`;
+
+            const listContainer = document.getElementById('existingBookingsList');
+            let dayEvents = allBookings.filter(b => b.date === selectedFullDate);
+
+            if (dayEvents.length > 0) {
+                listContainer.innerHTML = '';
+                dayEvents.forEach(e => {
+                    const safeData = encodeURIComponent(JSON.stringify(e));
+                    listContainer.innerHTML += `
+                    <div class="booking-list-item">
+                        <strong>${e.room} (${e.start} - ${e.end})</strong>
+                        <span>
+                            <b>Pemohon:</b> ${e.name} (${e.phone || 'N/A'})<br>
+                            <b>Program:</b> ${e.program || 'N/A'}<br>
+                            <b>Nota:</b> ${e.notes || '-'}
+                        </span>
+                        <div class="booking-actions">
+                            <button class="btn-edit" onclick="prepareEdit('${safeData}')">Kemaskini</button>
+                            <button class="btn-delete" onclick="deleteBooking('${e.id}')">Buang</button>
+                        </div>
+                    </div>`;
+                });
+            } else {
+                listContainer.innerHTML = '<p style="text-align:center;color:#94a3b8;">Tiada tempahan untuk hari ini.</p>';
+            }
+            document.getElementById('actionModal').style.display = 'flex';
+        }
+
+        // Isi borang dengan data sedia ada untuk diedit
+        function prepareEdit(encodedData) {
+            const data = JSON.parse(decodeURIComponent(encodedData));
+            isEditing = true;
+            editId = data.id;
+
+            document.getElementById('formName').value = data.name;
+            document.getElementById('formPhone').value = data.phone || "";
+            document.getElementById('formProgram').value = data.program || "";
+            document.getElementById('formRoom').value = data.room;
+            document.getElementById('formStart').value = data.start;
+            document.getElementById('formEnd').value = data.end;
+            document.getElementById('formNotes').value = data.notes || "";
+
+            document.getElementById('formTitle').innerText = "Kemaskini Tempahan";
+            document.getElementById('submitBtn').innerText = "Simpan Perubahan";
+
+            closeActionModal();
+            document.getElementById('selectedDateText').innerText = `${tempDay} ${monthNames[tempMonth - 1]} ${tempYear}`;
+            document.getElementById('bookingModal').style.display = 'flex';
+        }
+
+        // Fungsi padam data
+        async function deleteBooking(id) {
+            if (!confirm("Padam tempahan ini?")) return;
+            try {
+                const response = await fetch('delete_booking.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: id })
+                });
+                const res = await response.json();
+                if (res.status === 'success') {
+                    alert("Berjaya dipadam.");
+                    closeActionModal();
+                    generateCalendar(currentYear, currentMonth);
+                } else {
+                    alert("Ralat: " + res.message);
+                }
+            } catch (err) {
+                alert("Gagal menghubungi pelayan.");
+            }
+        }
+
+        // Hantar borang (Simpan Baru / Update)
+        document.getElementById('bookingForm').onsubmit = async function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            formData.append('booking_date', selectedFullDate);
+            if (isEditing) formData.append('edit_id', editId);
+
+            const url = isEditing ? 'update_booking.php' : 'save_booking.php';
+
+            try {
+                const response = await fetch(url, { method: 'POST', body: formData });
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    alert(isEditing ? "Data dikemaskini!" : "Tempahan berjaya!");
+                    closeModal();
+                    generateCalendar(currentYear, currentMonth);
+                } else {
+                    alert("Ralat: " + result.message);
+                }
+            } catch (err) {
+                alert("Sila pastikan fail PHP dan vendor/ wujud.");
+            }
+        };
+
+        function goToBookingForm() {
+            isEditing = false;
+            editId = null;
+            document.getElementById('bookingForm').reset();
+            document.getElementById('formTitle').innerText = "Tempahan Baru";
+            document.getElementById('submitBtn').innerText = "Hantar Tempahan";
+            closeActionModal();
+            document.getElementById('selectedDateText').innerText = `${tempDay} ${monthNames[tempMonth - 1]} ${tempYear}`;
+            document.getElementById('bookingModal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('bookingModal').style.display = 'none'; }
+        function closeActionModal() { document.getElementById('actionModal').style.display = 'none'; }
+
+        document.getElementById('prevBtn').onclick = () => { currentMonth--; if (currentMonth < 0) { currentMonth = 11; currentYear--; } generateCalendar(currentYear, currentMonth); };
+        document.getElementById('nextBtn').onclick = () => { currentMonth++; if (currentMonth > 11) { currentMonth = 0; currentYear++; } generateCalendar(currentYear, currentMonth); };
+
+        generateCalendar(currentYear, currentMonth);
+    </script>
+</body>
+
+</html>
